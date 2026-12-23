@@ -122,7 +122,7 @@ R5.Real.07/
 ====
 **Postes de l'IUT — Comptes nominatifs obligatoires (GitHub & credentials)**{nbsp}:
 
-* **Docker** et **`docker compose`** (sans tiret) sont déjà installés sur les postes (Windows et Linux).
+* **`docker`** et **`docker compose`** sont déjà installés sur les postes (Windows et Linux).
 * **Connectez-vous impérativement avec votre compte nominatif** sous Windows — **n'utilisez jamais un compte générique «{nbsp}étudiant{nbsp}»**. Vos identifiants GitHub (tokens, clés SSH, cache de credentials) resteraient enregistrés dans la session partagée.
 * **Privilégiez Windows plutôt que Linux** sur les postes partagés de l'IUT{nbsp}: en l'absence de réinitialisation automatique, le premier compte GitHub enregistré peut bloquer l'accès pour les étudiants suivants jusqu'à la fin de l'année.
 ====
