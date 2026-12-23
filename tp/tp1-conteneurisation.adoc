@@ -1,0 +1,123 @@
+= TP 1 : Conteneurisation propre et architecture multi-services
+:author: Département Informatique — IUT de Blagnac (UT2J) — R5.Real.07 (BUT 3)
+:lang: fr
+:toc: left
+:toc-title: Plan du TP
+:icons: font
+:sectnums:
+
+ifdef::backend-html5[]
+[.iut-logo-bar]
+--
+image::logo-iut-ut2j-2025.png[IUT de Blagnac — Université Toulouse Jean Jaurès]
+--
+endif::[]
+
+* **Durée**{nbsp}: 1h30
+* **Modalité**{nbsp}: Individuel (ou binôme libre) sur votre propre dépôt GitHub généré depuis le dépôt fil rouge (https://github.com/jmbruel/r5.real.07-fil-rouge).
+* **Apprentissages critiques visés**{nbsp}:
+** **AC31.01**{nbsp}: Choisir et implémenter les architectures adaptées.
+** **AC31.03**{nbsp}: Intégrer des solutions dans un environnement de production.
+
+== Objectifs de la séance
+
+À la fin de ce TP, vous serez capable de{nbsp}:
+
+. Rédiger un `Dockerfile` **multi-stage** sécurisé (utilisateur non-root, image légère, cache optimisé) pour une API Python/FastAPI.
+. Orchestrer une architecture multi-services (**FastAPI + PostgreSQL**) avec **Docker Compose** (réseau isolé, persistance, `healthcheck`, variables externalisées).
+. Comparer et justifier des choix d'architecture de conteneurisation entre développement et production.
+
+== Étape 1 — Prise en main du dépôt fil rouge (15{nbsp}min)
+
+. Créez votre dépôt GitHub à partir du dépôt modèle https://github.com/jmbruel/r5.real.07-fil-rouge (*Use this template*, ou en clonant `https://github.com/jmbruel/r5.real.07-fil-rouge.git`) et clonez-le localement.
+. Explorez rapidement l'arborescence{nbsp}:
+** `app/main.py`{nbsp}: API FastAPI de gestion de tâches (`/health`, `/version`, `/tasks`).
+** `app/database.py`{nbsp}: connexion SQLAlchemy configurée par la variable d'environnement `DATABASE_URL`.
+** `tests/test_api.py`{nbsp}: suite de tests `pytest`.
+. *(Facultatif si Python 3.11+ est installé)* Lancez les tests en local pour observer le comportement de départ{nbsp}:
++
+[source,bash]
+----
+python3 -m venv .venv
+source .venv/bin/activate
+pip install -r requirements.txt
+pytest
+----
+
+QUESTION: Quels problèmes apparaissent si chaque membre d'une équipe installe Python, les dépendances et PostgreSQL manuellement sur sa machine{nbsp}? Notez deux risques concrets.
+
+== Étape 2 — Écrire un `Dockerfile` multi-stage optimisé (30{nbsp}min)
+
+L'objectif est d'empaqueter l'API dans une image légère, reproductible et sécurisée.
+
+. Créez un fichier `.dockerignore` à la racine du dépôt afin d'exclure tout ce qui ne doit jamais entrer dans le contexte de build{nbsp}: `.git`, `.venv`, `__pycache__`, `*.pyc`, `.pytest_cache`, `.env`, `*.db`, `README.md`.
+. Créez un `Dockerfile` en **deux étapes (multi-stage)**{nbsp}:
+** **Stage `builder`** (basé sur `python:3.12-slim`){nbsp}: installe les dépendances Python dans un répertoire isolé (ex. `/install` via `pip install --prefix=/install` ou un virtualenv `/opt/venv`) en copiant d'abord uniquement `requirements.txt` pour exploiter le **cache de couches Docker**.
+** **Stage `runtime`** (basé sur `python:3.12-slim`){nbsp}:
+*** Copie uniquement les paquets installés depuis `builder` et le dossier `app/`.
+*** Crée un **utilisateur système non-root** (ex. `appuser`) et bascule dessus avec `USER appuser`.
+*** Expose le port `8000` et définit un `HEALTHCHECK` interrogeant `http://127.0.0.1:8000/health`.
+*** Lance l'application avec `uvicorn app.main:app --host 0.0.0.0 --port 8000`.
+. Construisez l'image et vérifiez sa taille ainsi que l'utilisateur d'exécution{nbsp}:
++
+[source,bash]
+----
+docker build -t taskflow-api:tp1 .
+docker images taskflow-api:tp1
+docker run --rm --entrypoint id taskflow-api:tp1
+----
+
+TIP: Vérifiez que `docker run --rm --entrypoint id taskflow-api:tp1` n'affiche **pas** `uid=0(root)`.
+
+== Étape 3 — Orchestrer API + PostgreSQL avec Docker Compose (30{nbsp}min)
+
+En production, l'API ne doit pas utiliser SQLite en local mais une base **PostgreSQL** dédiée.
+
+. Créez un fichier `.env.example` versionné dans Git contenant les variables nécessaires (`POSTGRES_DB`, `POSTGRES_USER`, `POSTGRES_PASSWORD`, `APP_VERSION`), puis copiez-le en `.env` (et vérifiez que `.env` est dans `.gitignore`).
+. Créez un fichier `compose.yaml` définissant deux services sur un **réseau dédié** (`backend`){nbsp}:
+** `db` (`postgres:16-alpine`){nbsp}:
+*** Variables lues depuis `.env`.
+*** Volume nommé `pgdata` pour la persistance des données.
+*** `healthcheck` utilisant `pg_isready -U ${POSTGRES_USER} -d ${POSTGRES_DB}`.
+** `api`{nbsp}:
+*** Construit à partir du `Dockerfile` local (`build: .`).
+*** `depends_on` avec `condition: service_healthy` sur `db`.
+*** Variable `DATABASE_URL` pointant vers `postgresql+psycopg://${POSTGRES_USER}:${POSTGRES_PASSWORD}@db:5432/${POSTGRES_DB}`.
+*** Exposition du port `8000:8000`.
+. Démarrez la stack et testez l'API{nbsp}:
++
+[source,bash]
+----
+docker compose up -d --build
+docker compose ps
+curl -s http://localhost:8000/health
+curl -s -X POST http://localhost:8000/tasks \
+  -H "Content-Type: application/json" \
+  -d '{"title": "Configurer Docker Compose"}'
+curl -s http://localhost:8000/tasks
+----
+. Redémarrez le conteneur `api` (`docker compose restart api`) et vérifiez que la tâche créée est toujours présente (persistance du volume PostgreSQL).
+
+== Étape 4 — Séparer dev et prod & justifier ses choix (15{nbsp}min)
+
+. Créez un fichier de surcharge `compose.prod.yaml` illustrant les différences clés en production{nbsp}:
+** Utilisation d'une image pré-construite (variable `IMAGE_NAME` issue d'un registre) plutôt que `build: .`.
+** Politique de redémarrage `restart: unless-stopped`.
+** Aucun port PostgreSQL exposé vers l'hôte (uniquement accessible sur le réseau interne `backend`).
+. Ajoutez une courte section `## Choix d'architecture (TP 1)` dans votre `README.md` répondant en 6 à 8{nbsp}lignes aux questions suivantes (**AC31.01**){nbsp}:
+** Pourquoi choisir `python:3.12-slim` en multi-stage plutôt que `python:3.12` ou `python:3.12-alpine`{nbsp}?
+** Pourquoi ne pas exposer le port `5432` de PostgreSQL en production et pourquoi passer par un `.env` hors Git{nbsp}?
+. Commitez et poussez votre travail sur GitHub (`git push origin main`).
+
+== Liste de vérification (fin de séance)
+
+* [ ] `docker build` réussit et l'image s'exécute avec un utilisateur non-root.
+* [ ] `docker compose up -d --build` démarre `db` et `api` à l'état `healthy`.
+* [ ] Les requêtes `GET /health`, `POST /tasks` et `GET /tasks` fonctionnent et persistent après redémarrage.
+* [ ] Aucun secret réel (`.env`) n'est commité dans Git.
+* [ ] Les choix d'architecture sont brièvement justifiés dans le `README.md`.
+
+== Pour aller plus loin (si vous avez de l'avance)
+
+* Comparez la taille de votre image avec une image mono-stage basée sur `python:3.12` (notez le gain en Mo).
+* Ajoutez un troisième service `nginx` en reverse proxy devant `api` afin que seul le port `80` soit exposé sur l'hôte.

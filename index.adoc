@@ -1,0 +1,94 @@
+= R5.Real.07 : Automatisation de la chaîne de production
+:author: Département Informatique — IUT de Blagnac (UT2J) — BUT 3 Informatique (Parcours A)
+:lang: fr
+:toc: left
+:toc-title: Sommaire
+:icons: font
+:sectnums:
+
+ifdef::backend-html5[]
+[.iut-logo-bar]
+--
+image::logo-iut-ut2j-2025.png[IUT de Blagnac — Université Toulouse Jean Jaurès]
+--
+endif::[]
+
+Bienvenue sur le support étudiant de la ressource **R5.Real.07 — Automatisation de la chaîne de production** (Semestre 5, 9{nbsp}h réparties en 6{nbsp}séances de 1h30).
+
+[NOTE]
+====
+**Dépôt fil rouge (TP{nbsp}1 à TP{nbsp}3)**{nbsp}: générez votre propre dépôt GitHub à partir de https://github.com/jmbruel/r5.real.07-fil-rouge (*Use this template* ou `git clone https://github.com/jmbruel/r5.real.07-fil-rouge.git`).
+====
+
+== Programme des 6{nbsp}séances (6 × 1h30 = 9{nbsp}h)
+
+[cols="1,2,3,2,1",options="header"]
+|===
+| Séance | Format | Thème principal | AC ciblés | PDF
+
+| xref:tp/tp1-conteneurisation.adoc[TP{nbsp}1]
+| Progression guidée
+| Conteneurisation propre (`Dockerfile` multi-stage) et architecture multi-services (`compose.yaml`)
+| AC31.01, AC31.03
+| link:pdf/tp1-conteneurisation.pdf[PDF]
+
+| xref:tp/tp2-ci-inspection.adoc[TP{nbsp}2]
+| Progression guidée
+| Intégration continue (GitHub Actions), inspection continue et protection de branche
+| AC31.03, AC36.03
+| link:pdf/tp2-ci-inspection.pdf[PDF]
+
+| xref:tp/tp3-cd-rollback.adoc[TP{nbsp}3]
+| Progression guidée
+| Livraison continue (GHCR), déploiement automatisé, smoke test et rollback
+| AC31.03, AC31.01, AC36.03
+| link:pdf/tp3-cd-rollback.pdf[PDF]
+
+| xref:tp/tp4-projet-audit-adr.adoc[TP{nbsp}4]
+| Projet en binôme
+| Audit de l'existant, choix d'architecture (ADR) et mise en place du workflow GitHub
+| AC31.01, AC36.03
+| link:pdf/tp4-projet-audit-adr.pdf[PDF]
+
+| xref:tp/tp5-projet-pipeline.adoc[TP{nbsp}5]
+| Projet en binôme
+| Implémentation de la chaîne CI/CD complète et revues de code croisées (PR)
+| AC31.03, AC31.01
+| link:pdf/tp5-projet-pipeline.pdf[PDF]
+
+| xref:tp/tp6-projet-changement-demo.adoc[TP{nbsp}6]
+| Projet en binôme
+| Kit de conduite du changement (`CONTRIBUTING.md`, runbook) et soutenance / démo live
+| AC36.03, AC31.03, AC31.01
+| link:pdf/tp6-projet-changement-demo.pdf[PDF]
+|===
+
+== Évaluation
+
+Consultez xref:evaluation/grille-evaluation.adoc[la grille d'évaluation détaillée par apprentissage critique] (version imprimable{nbsp}: link:pdf/grille-evaluation.pdf[PDF]).
+
+== Compétences et apprentissages critiques ciblés
+
+* **Compétence 1**{nbsp}: Développer — concevoir, coder, tester et intégrer — une solution informatique pour un client.
+** **AC31.01**{nbsp}: Choisir et implémenter les architectures adaptées.
+** **AC31.03**{nbsp}: Intégrer des solutions dans un environnement de production.
+* **Compétence 6**{nbsp}: Acquérir, développer et exploiter les aptitudes nécessaires pour travailler efficacement dans une équipe informatique.
+** **AC36.03**{nbsp}: Guider la conduite du changement informatique au sein d'une organisation.
+
+=== Savoirs de référence et prolongements
+
+* Intégration et déploiement continus (**CI/CD** avec GitHub Actions et GitHub Container Registry).
+* Utilisation de **conteneurs** (Docker, `Dockerfile` multi-stage, Docker Compose).
+* **Inspection continue**{nbsp}: linting (`ruff`), couverture de tests (`pytest-cov`), audit de `Dockerfile` (`hadolint`) et scan de vulnérabilités (`trivy`).
+
+== Prérequis techniques (poste étudiant)
+
+* Un compte **GitHub** (avec authentification SSH ou HTTPS configurée).
+* **Docker Engine** et **Docker Compose v2** (`docker compose version`).
+* **Python 3.11+** (recommandé{nbsp}: 3.12 ou 3.13{nbsp}; le dépôt fil rouge fonctionne aussi sur 3.14).
+* **Git** (`>= 2.30`) et un éditeur de code (VS Code ou équivalent).
+* *(Optionnel pour le déploiement réel au TP{nbsp}3 et TP{nbsp}5)*{nbsp}: accès SSH à une VM de TP (ou utilisation du mode de déploiement local/simulé documenté dans les sujets).
+
+== Lien avec la SAÉ
+
+* **SAÉ 5.Real.01 — Développement avancé**{nbsp}: les séances de projet (TP{nbsp}4 à TP{nbsp}6) s'appuient en priorité sur votre projet de SAÉ. Un dépôt «{nbsp}legacy{nbsp}» de secours peut être utilisé si le projet de SAÉ n'est pas encore suffisamment avancé.

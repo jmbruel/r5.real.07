@@ -1,0 +1,126 @@
+<script>
+(function () {
+  var COPY_ICON =
+    '<svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' +
+    '<rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect>' +
+    '<path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path>' +
+    '</svg>';
+
+  var CHECK_ICON =
+    '<svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' +
+    '<polyline points="20 6 9 17 4 12"></polyline>' +
+    '</svg>';
+
+  function fallbackCopy(text) {
+    var ta = document.createElement('textarea');
+    ta.value = text;
+    ta.setAttribute('readonly', '');
+    ta.style.position = 'fixed';
+    ta.style.top = '-9999px';
+    ta.style.opacity = '0';
+    document.body.appendChild(ta);
+    ta.select();
+    try {
+      document.execCommand('copy');
+    } finally {
+      document.body.removeChild(ta);
+    }
+  }
+
+  function copyText(text) {
+    if (navigator.clipboard && window.isSecureContext) {
+      return navigator.clipboard.writeText(text).catch(function () {
+        fallbackCopy(text);
+      });
+    }
+    fallbackCopy(text);
+    return Promise.resolve();
+  }
+
+  function initCopyButtons() {
+    var blocks = document.querySelectorAll('.listingblock .content > pre > code[data-lang]:not([data-lang="text"])');
+    blocks.forEach(function (codeEl) {
+      var content = codeEl.closest('.content');
+      if (!content || content.querySelector('.copy-code-btn')) return;
+
+      var btn = document.createElement('button');
+      btn.type = 'button';
+      btn.className = 'copy-code-btn';
+      btn.setAttribute('aria-label', 'Copier la commande');
+      btn.setAttribute('title', 'Copier dans le presse-papiers');
+      btn.innerHTML = COPY_ICON;
+
+      btn.addEventListener('click', function () {
+        var text = codeEl.innerText.replace(/\n$/, '');
+        copyText(text).then(function () {
+          btn.classList.add('copied');
+          btn.setAttribute('aria-label', 'Copié !');
+          btn.setAttribute('title', 'Copié !');
+          btn.innerHTML = CHECK_ICON;
+          setTimeout(function () {
+            btn.classList.remove('copied');
+            btn.setAttribute('aria-label', 'Copier la commande');
+            btn.setAttribute('title', 'Copier dans le presse-papiers');
+            btn.innerHTML = COPY_ICON;
+          }, 1800);
+        });
+      });
+
+      content.appendChild(btn);
+    });
+  }
+
+  function initSiteNav() {
+    var header = document.getElementById('header');
+    if (!header || document.querySelector('.site-nav')) return;
+
+    var path = window.location.pathname.replace(/\\/g, '/');
+    var inSubdir = /\/(tp|evaluation)\/[^/]*$/.test(path);
+    var root = inSubdir ? '../' : './';
+
+    var items = [
+      { label: 'Accueil', href: root + 'index.html', match: /\/(index\.html|README\.html|)$/ },
+      { label: 'TP 1', href: root + 'tp/tp1-conteneurisation.html', match: /tp1-conteneurisation\.html$/ },
+      { label: 'TP 2', href: root + 'tp/tp2-ci-inspection.html', match: /tp2-ci-inspection\.html$/ },
+      { label: 'TP 3', href: root + 'tp/tp3-cd-rollback.html', match: /tp3-cd-rollback\.html$/ },
+      { label: 'TP 4', href: root + 'tp/tp4-projet-audit-adr.html', match: /tp4-projet-audit-adr\.html$/ },
+      { label: 'TP 5', href: root + 'tp/tp5-projet-pipeline.html', match: /tp5-projet-pipeline\.html$/ },
+      { label: 'TP 6', href: root + 'tp/tp6-projet-changement-demo.html', match: /tp6-projet-changement-demo\.html$/ },
+      { label: 'Évaluation', href: root + 'evaluation/grille-evaluation.html', match: /grille-evaluation\.html$/ },
+      { label: 'Fil rouge ↗', href: 'https://github.com/jmbruel/r5.real.07-fil-rouge', external: true }
+    ];
+
+    var nav = document.createElement('nav');
+    nav.className = 'site-nav';
+    nav.setAttribute('aria-label', 'Navigation du cours R5.Real.07');
+
+    items.forEach(function (item) {
+      var a = document.createElement('a');
+      a.href = item.href;
+      a.textContent = item.label;
+      if (item.external) {
+        a.target = '_blank';
+        a.rel = 'noopener noreferrer';
+        a.className = 'site-nav-ext';
+      } else if (item.match && item.match.test(path)) {
+        a.className = 'active';
+        a.setAttribute('aria-current', 'page');
+      }
+      nav.appendChild(a);
+    });
+
+    header.insertAdjacentElement('afterend', nav);
+  }
+
+  function init() {
+    initSiteNav();
+    initCopyButtons();
+  }
+
+  if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', init);
+  } else {
+    init();
+  }
+})();
+</script>

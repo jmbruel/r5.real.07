@@ -1,0 +1,125 @@
+= Grille d'évaluation — R5.Real.07
+:author: Département Informatique — IUT de Blagnac (UT2J) — BUT 3 Informatique
+:lang: fr
+:toc: left
+:toc-title: Sommaire
+:icons: font
+:sectnums:
+
+ifdef::backend-html5[]
+[.iut-logo-bar]
+--
+image::logo-iut-ut2j-2025.png[IUT de Blagnac — Université Toulouse Jean Jaurès]
+--
+endif::[]
+
+== Principes d'évaluation
+
+L'évaluation porte principalement sur le **projet en binôme (TP{nbsp}4 à TP{nbsp}6)**, complété par le suivi des **TP{nbsp}1 à TP{nbsp}3** (bonus ou contrôle continu formatif). Elle est directement alignée sur les trois apprentissages critiques du Programme National{nbsp}:
+
+* **AC31.01** (Architecture et conteneurisation){nbsp}: **6{nbsp}points** (30{nbsp}%).
+* **AC31.03** (Intégration dans un environnement de production — CI/CD et inspection){nbsp}: **8{nbsp}points** (40{nbsp}%).
+* **AC36.03** (Travail en équipe et conduite du changement){nbsp}: **6{nbsp}points** (30{nbsp}%).
+
+NOTE: En cas de déséquilibre manifeste d'implication au sein du binôme (vérifiable dans l'historique Git, les Pull Requests et lors de la démo orale), la note individuelle peut être modulée de ±3{nbsp}points autour de la note du binôme.
+
+== Grille détaillée par apprentissage critique (sur 20{nbsp}points)
+
+=== AC31.01 — Choisir et implémenter les architectures adaptées (6{nbsp}pts)
+
+[cols="2,1,2,2,2",options="header"]
+|===
+| Critère | Pts | Non acquis (0–40{nbsp}%) | En cours (50–70{nbsp}%) | Acquis / Maîtrisé (80–100{nbsp}%)
+
+| **ADR et justification des choix**
+| 2
+| Aucun ADR ou simple description sans justification ni alternative.
+| ADR présent mais alternatives peu argumentées ou lien faible avec le contexte de l'application.
+| ADR clair, concis, comparant des options réalistes (conteneurs, outils CI, branches) avec conséquences assumées.
+
+| **Qualité des `Dockerfile`**
+| 2
+| Image lourde, pas de `.dockerignore`, exécution en `root`, secrets en dur.
+| `Dockerfile` fonctionnel, cache partiellement optimisé, quelques bonnes pratiques manquantes.
+| Multi-stage build propre, image minimale, utilisateur non-root, `.dockerignore` complet, aucun secret embarqué.
+
+| **Architecture `compose.yaml` (dev / prod)**
+| 2
+| Service unique ou configuration cassée, variables en dur.
+| Stack multi-services fonctionnelle mais pas de séparation dev/prod ni de `healthcheck`.
+| Réseaux isolés, volumes persistants, `healthcheck` pertinents, variables externalisées (`.env.example`), distinction dev/prod claire.
+|===
+
+=== AC31.03 — Intégrer des solutions dans un environnement de production (8{nbsp}pts)
+
+[cols="2,1,2,2,2",options="header"]
+|===
+| Critère | Pts | Non acquis (0–40{nbsp}%) | En cours (50–70{nbsp}%) | Acquis / Maîtrisé (80–100{nbsp}%)
+
+| **Pipeline CI (build & tests)**
+| 2,5
+| Pipeline absent, rouge ou contourné.
+| Pipeline vert mais tests superficiels ou déclenchement mal configuré.
+| Pipeline structuré (jobs parallélisés/ordonnés), exécuté sur PR et `main`, tests automatisés fiables avec cache.
+
+| **Inspection continue (qualité & sécurité)**
+| 2
+| Aucun outil d'analyse statique ni de sécurité.
+| Linter présent mais non bloquant, ou absence d'audit sécurité/couverture.
+| *Quality gate* bloquante{nbsp}: linter + seuil de couverture de tests + scan sécurité (`hadolint` / `trivy`) avec gestion réfléchie des seuils.
+
+| **Publication & déploiement (CD)**
+| 2
+| Pas d'image publiée dans GHCR ni d'étape de déploiement.
+| Image publiée dans GHCR mais tag `latest` uniquement ou déploiement manuel non documenté.
+| Publication GHCR avec versionnage (SHA + tag sémantique), déploiement automatisé (staging/prod), gestion sécurisée des secrets GitHub.
+
+| **Vérification & rollback**
+| 1,5
+| Aucune vérification post-déploiement ni procédure de retour arrière.
+| Smoke test ou rollback documenté sur le papier mais non testé.
+| Smoke test intégré au pipeline et rollback vers `N-1` démontré (automatisé ou procédure testée en live).
+|===
+
+=== AC36.03 — Guider la conduite du changement informatique (6{nbsp}pts)
+
+[cols="2,1,2,2,2",options="header"]
+|===
+| Critère | Pts | Non acquis (0–40{nbsp}%) | En cours (50–70{nbsp}%) | Acquis / Maîtrisé (80–100{nbsp}%)
+
+| **Workflow collaboratif réel**
+| 2
+| Commits directs sur `main`, pas de PR, travail non réparti.
+| Branches et PR utilisées mais sans vraie revue ni protection de `main`.
+| `main` protégée, template de PR utilisé, revues croisées constructives visibles dans l'historique des deux membres.
+
+| **Kit d'adoption (`CONTRIBUTING.md` & runbook)**
+| 2
+| Documentation absente ou copiée-collée générique inapplicable au projet.
+| Guide présent mais incomplet (difficile pour un nouveau développeur de démarrer).
+| `CONTRIBUTING.md` directement actionnable («{nbsp}démarrer et livrer en 5{nbsp}min{nbsp}») + runbook d'exploitation/rollback clair.
+
+| **Démarche de conduite du changement & démo orale**
+| 2
+| Discours purement technique, freins humains ignorés, démo non maîtrisée.
+| Freins mentionnés superficiellement, démo partielle.
+| Analyse réaliste des freins équipe, plan d'adoption progressif crédible, démo fluide (PR → CI → CD/rollback) et réponses pertinentes.
+|===
+
+== Fiche de déroulement de la soutenance / démo (TP{nbsp}6)
+
+Format conseillé{nbsp}: **7{nbsp}minutes par binôme** (5{nbsp}min de démonstration + 2{nbsp}min de questions).
+
+. **Mise en contexte et ADR (1{nbsp}min)**{nbsp}: quelle application, quels problèmes avant, quels choix d'architecture clés.
+. **Démo live de la chaîne (2{nbsp}min{nbsp}30)**{nbsp}:
+** Montrer une PR déjà prête (ou créée en direct), les contrôles CI/inspection (y compris un exemple de blocage passé), la publication GHCR et le déploiement ou rollback.
+. **Conduite du changement (1{nbsp}min{nbsp}30)**{nbsp}: présenter comment l'équipe est accompagnée (`CONTRIBUTING.md`, runbook, étapes d'adoption, bénéfices mesurables).
+. **Questions de l'enseignant (2{nbsp}min)**{nbsp}: une question technique par étudiant (ex. gestion d'un secret, cause d'un échec CI, stratégie de rollback) et une question sur l'adoption en équipe.
+
+== Synthèse par niveau de compétence (pour le jury BUT)
+
+* **Très insuffisant (< 8/20)**{nbsp}: chaîne non fonctionnelle, absence de démarche d'équipe.
+* **Insuffisant (8–9,9/20)**{nbsp}: briques isolées (ex. Docker seul) sans intégration CI/CD bout en bout.
+* **Satisfaisant (10–13,9/20)**{nbsp}: chaîne CI/CD fonctionnelle et documentée, début de réflexion sur l'architecture et l'adoption.
+* **Très satisfaisant (14–16,9/20)**{nbsp}: chaîne robuste avec inspection continue, rollback vérifié, ADR et kit d'adoption solides.
+* **Excellent (17–20/20)**{nbsp}: maîtrise complète, choix argumentés avec recul critique, démonstration fluide et kit directement utilisable en entreprise.

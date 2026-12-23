@@ -1,0 +1,63 @@
+= TP 5 (Projet — 2/3) : Implémentation de la chaîne CI/CD et revues croisées
+:author: Département Informatique — IUT de Blagnac (UT2J) — R5.Real.07 (BUT 3)
+:lang: fr
+:toc: left
+:toc-title: Plan de la séance
+:icons: font
+:sectnums:
+
+ifdef::backend-html5[]
+[.iut-logo-bar]
+--
+image::logo-iut-ut2j-2025.png[IUT de Blagnac — Université Toulouse Jean Jaurès]
+--
+endif::[]
+
+* **Durée**{nbsp}: 1h30
+* **Modalité**{nbsp}: Projet en binôme (suite du TP{nbsp}4).
+* **Apprentissages critiques visés**{nbsp}:
+** **AC31.03**{nbsp}: Intégrer des solutions dans un environnement de production.
+** **AC31.01**{nbsp}: Choisir et implémenter les architectures adaptées.
+** **AC36.03**{nbsp}: Guider la conduite du changement informatique au sein d'une organisation.
+
+== Objectifs de la séance
+
+À la fin de cette séance, votre chaîne CI/CD complète doit être **opérationnelle de bout en bout** sur `main`, validée par de vraies **Pull Requests avec revues croisées** entre les deux membres du binôme.
+
+== Étape 1 — Finaliser et valider la conteneurisation (25{nbsp}min)
+
+. Terminez la mise au point du `Dockerfile` (multi-stage, non-root, `HEALTHCHECK`), de `compose.yaml` et de `compose.prod.yaml`.
+. Vérifiez sur le poste de **l'autre membre du binôme** que le projet démarre en une commande (`cp .env.example .env && docker compose up -d --build`) sans aucune installation locale supplémentaire.
+. Faites relire et approuver la PR par votre binôme, puis fusionnez dans `main`.
+
+== Étape 2 — Déployer la CI et l'inspection continue (30{nbsp}min)
+
+Sur une branche dédiée (ex. `feat/ci-inspection`), implémentez `.github/workflows/ci.yml` adapté à la stack de votre projet{nbsp}:
+
+* **Qualité de code**{nbsp}: linter / formateur du langage (ex. `ruff` en Python, `checkstyle`/`spotless` en Java, `eslint` en JS/TS).
+* **Tests automatisés et couverture**{nbsp}: exécution de la suite de tests (avec service container BDD si nécessaire) et seuil minimal pertinent (ex. ≥ 70–80{nbsp}% ou seuil justifié dans l'ADR si base de code legacy).
+* **Audit conteneur et sécurité**{nbsp}: `hadolint` sur le `Dockerfile` et `trivy` sur l'image construite.
+* **Règles de protection**{nbsp}: ajoutez vos jobs CI comme *Required status checks* sur `main`.
+
+NOTE: Chaque membre du binôme doit ouvrir au moins une PR et effectuer au moins une **revue de code commentée** (pas un simple «{nbsp}LGTM{nbsp}»{nbsp}: laissez au moins une remarque constructive ou question sur le diff).
+
+== Étape 3 — Mettre en place la CD (GHCR, déploiement, smoke test et rollback) (30{nbsp}min)
+
+Sur une branche dédiée (ex. `feat/cd-deploy`), implémentez `.github/workflows/cd.yml`{nbsp}:
+
+. **Publication GHCR**{nbsp}: build & push de l'image taguée (`sha-...`, version sémantique `vX.Y.Z` sur tag Git).
+. **Déploiement automatisé**{nbsp}: vers votre VM de TP (mode SSH) ou en environnement de production simulé dans le runner avec `compose.prod.yaml`.
+. **Smoke test**{nbsp}: vérification automatique que l'application répond correctement après démarrage (endpoint de santé + au moins un appel métier).
+. **Rollback**{nbsp}: possibilité de redéployer un tag `N-1` via `workflow_dispatch` (input `rollback_tag`).
+
+== Étape 4 — Validation bout en bout (5{nbsp}min)
+
+. Poussez un tag `v1.0.0` sur `main` et vérifiez le passage complet de la chaîne (image dans GHCR + déploiement + smoke test vert).
+. Testez au moins un cas de **blocage par la CI** (sur une branche de test) et un **rollback** vers `1.0.0` (ou préparez la branche/release pour la démo du TP{nbsp}6).
+
+== Attendus en fin de TP{nbsp}5
+
+* [ ] `main` contient une conteneurisation complète vérifiée sur les deux postes du binôme.
+* [ ] Les workflows `ci.yml` et `cd.yml` passent au vert sur `main` et sur un tag `v1.0.0`.
+* [ ] Au moins 2{nbsp}PR fusionnées avec revues croisées réelles visibles dans GitHub.
+* [ ] Image publiée dans GHCR et smoke test opérationnel.

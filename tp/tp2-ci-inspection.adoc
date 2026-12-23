@@ -1,0 +1,87 @@
+= TP 2 : Intégration continue (CI) et inspection continue avec GitHub Actions
+:author: Département Informatique — IUT de Blagnac (UT2J) — R5.Real.07 (BUT 3)
+:lang: fr
+:toc: left
+:toc-title: Plan du TP
+:icons: font
+:sectnums:
+
+ifdef::backend-html5[]
+[.iut-logo-bar]
+--
+image::logo-iut-ut2j-2025.png[IUT de Blagnac — Université Toulouse Jean Jaurès]
+--
+endif::[]
+
+* **Durée**{nbsp}: 1h30
+* **Modalité**{nbsp}: Individuel sur le dépôt issu du TP{nbsp}1.
+* **Apprentissages critiques visés**{nbsp}:
+** **AC31.03**{nbsp}: Intégrer des solutions dans un environnement de production.
+** **AC36.03**{nbsp}: Guider la conduite du changement informatique au sein d'une organisation.
+* **Prolongement du PN couvert**{nbsp}: Inspection continue.
+
+== Objectifs de la séance
+
+À la fin de ce TP, vous serez capable de{nbsp}:
+
+. Construire un pipeline d'**intégration continue** GitHub Actions structuré en jobs (`lint`, `test`, `docker-security`).
+. Mettre en place une **inspection continue** bloquante (*quality gate*){nbsp}: style de code (`ruff`), couverture de tests minimale (`pytest-cov`), audit du `Dockerfile` (`hadolint`) et scan de vulnérabilités (`trivy`).
+. Configurer la **protection de la branche `main`** sur GitHub pour imposer la qualité à toute l'équipe.
+
+== Étape 1 — Pipeline CI de base : lint et tests automatisés (25{nbsp}min)
+
+. Créez le fichier `.github/workflows/ci.yml` dans votre dépôt.
+. Configurez son déclenchement sur{nbsp}:
+** chaque `push` sur `main`,
+** chaque `pull_request` ciblant `main`.
+. Définissez deux premiers jobs exécutés sur `ubuntu-latest`{nbsp}:
+** **`lint`**{nbsp}: récupère le code (`actions/checkout@v4`), configure Python 3.12 avec cache `pip` (`actions/setup-python@v5`), installe `ruff` et lance `ruff check .` ainsi que `ruff format --check .`.
+** **`test`**{nbsp}: installe les dépendances (`requirements.txt`), exécute `pytest --cov=app --cov-report=term-missing --cov-fail-under=80` (seuil de couverture bloquant à **80{nbsp}%**).
+. Ajoutez un **service container** PostgreSQL dans le job `test` (ou un second job `test-integration`) afin que les tests puissent également s'exécuter contre une vraie instance PostgreSQL (`DATABASE_URL` pointant sur le service `postgres:16-alpine`).
+. Poussez sur une branche `feat/ci-pipeline`, ouvrez une **Pull Request** vers `main` et vérifiez dans l'onglet **Actions** que les jobs passent au vert.
+
+== Étape 2 — Inspection continue : qualité Docker et sécurité (25{nbsp}min)
+
+Une chaîne moderne ne vérifie pas seulement que le code compile{nbsp}: elle inspecte aussi la qualité de l'empaquetage et la sécurité.
+
+. Ajoutez un job **`hadolint`** dans `.github/workflows/ci.yml` utilisant l'action officielle `hadolint/hadolint-action` pour analyser votre `Dockerfile`.
+. Corrigez les éventuels avertissements signalés par Hadolint (ex. épinglage des versions ou bonnes pratiques `DL3xxx`).
+. Ajoutez un job **`trivy-scan`** qui{nbsp}:
+** construit l'image Docker localement dans le runner (`docker build -t taskflow-api:ci .`),
+** lance `aquasecurity/trivy-action` sur `taskflow-api:ci` pour détecter les vulnérabilités `CRITICAL` et `HIGH` (`ignore-unfixed: true`).
+. Vérifiez que le pipeline complet s'exécute en moins de 3{nbsp}minutes grâce au cache.
+
+TIP: Si Trivy signale une vulnérabilité critique sur une dépendance Python dans `requirements.txt`, mettez à jour la version de la bibliothèque concernée{nbsp}: c'est précisément le rôle de l'inspection continue{nbsp}!
+
+== Étape 3 — Imposer la qualité à l'équipe : protection de branche (20{nbsp}min)
+
+Un pipeline CI qui peut être ignoré ne change pas les pratiques d'une équipe (**AC36.03**).
+
+. Fusionnez votre PR `feat/ci-pipeline` dans `main`.
+. Dans les paramètres du dépôt GitHub (**Settings → Rules → Rulesets** ou **Settings → Branches → Branch protection rules**), protégez la branche `main`{nbsp}:
+** Exiger une Pull Request avant fusion (*Require a pull request before merging*).
+** Exiger la réussite des contrôles d'état (*Require status checks to pass*){nbsp}: sélectionnez vos jobs `lint`, `test`, `hadolint` et `trivy-scan`.
+** Empêcher les *force pushes* et la suppression de `main`.
+. Créez un fichier `.github/pull_request_template.md` contenant une courte liste de vérification pour les développeurs (tests ajoutés, linter OK, documentation mise à jour).
+
+== Étape 4 — Test en conditions réelles d'une *quality gate* bloquante (20{nbsp}min)
+
+. Créez une nouvelle branche `fix/test-quality-gate`.
+. Introduisez **volontairement** deux défauts dans `app/main.py`{nbsp}:
+** une erreur de style/import inutilisé (détectée par `ruff`),
+** une régression cassant un test existant dans `tests/test_api.py`.
+. Poussez la branche et ouvrez une Pull Request vers `main`.
+. **Observez**{nbsp}: GitHub bloque le bouton de fusion et indique précisément les jobs en échec. Prenez une capture d'écran (ou notez l'URL de la PR) comme preuve.
+. Corrigez les deux défauts sur la même branche, poussez, vérifiez que tous les contrôles repassent au vert, puis fusionnez la PR.
+
+== Liste de vérification (fin de séance)
+
+* [ ] `.github/workflows/ci.yml` exécute `lint`, `test` (couverture ≥ 80{nbsp}%), `hadolint` et `trivy-scan`.
+* [ ] La branche `main` est protégée et requiert une PR avec CI verte.
+* [ ] Le template `.github/pull_request_template.md` apparaît automatiquement à l'ouverture d'une PR.
+* [ ] Une PR a été volontairement bloquée par la *quality gate*, puis corrigée et fusionnée proprement.
+
+== Pour aller plus loin (si vous avez de l'avance)
+
+* Ajoutez un badge de statut GitHub Actions dans le `README.md`.
+* Exportez le rapport de couverture ou les résultats Trivy en format SARIF vers l'onglet **Security → Code scanning** de GitHub (ou en *artifact* téléchargeable).

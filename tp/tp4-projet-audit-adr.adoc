@@ -1,0 +1,71 @@
+= TP 4 (Projet — 1/3) : Audit, choix d'architecture (ADR) et cadrage collaboratif
+:author: Département Informatique — IUT de Blagnac (UT2J) — R5.Real.07 (BUT 3)
+:lang: fr
+:toc: left
+:toc-title: Plan de la séance
+:icons: font
+:sectnums:
+
+ifdef::backend-html5[]
+[.iut-logo-bar]
+--
+image::logo-iut-ut2j-2025.png[IUT de Blagnac — Université Toulouse Jean Jaurès]
+--
+endif::[]
+
+* **Durée**{nbsp}: 1h30
+* **Modalité**{nbsp}: **Projet en binôme** (TP{nbsp}4, TP{nbsp}5 et TP{nbsp}6 = 4h30 au total).
+* **Support applicatif**{nbsp}: votre application de **SAÉ 5.Real.01** (à privilégier). Si celle-ci n'est pas encore démarrée ou pas hébergée sur GitHub, utilisez le dépôt de secours fourni par l'enseignant.
+* **Apprentissages critiques visés**{nbsp}:
+** **AC31.01**{nbsp}: Choisir et implémenter les architectures adaptées.
+** **AC36.03**{nbsp}: Guider la conduite du changement informatique au sein d'une organisation.
+
+== Mise en situation professionnelle
+
+Vous intervenez en binôme comme **référents DevOps / qualité logicielle** au sein de l'équipe qui développe votre application. Aujourd'hui, l'équipe compile, teste et déploie encore largement à la main, avec des écarts d'environnement entre les postes et des risques de régression à chaque livraison.
+
+Votre mission sur les 3{nbsp}séances de projet (TP{nbsp}4 à TP{nbsp}6) est double{nbsp}:
+
+. **Industrialiser techniquement** l'application (conteneurisation propre, CI + inspection continue, publication GHCR, déploiement automatisé et rollback).
+. **Préparer et accompagner l'adoption** de cette nouvelle chaîne par l'équipe de développement (workflow GitHub, documentation pragmatique, conduite du changement).
+
+NOTE: L'évaluation porte sur le dépôt GitHub, son historique collaboratif (PR et revues), les livrables documentaires et la démo finale au TP{nbsp}6 (voir xref:../evaluation/grille-evaluation.adoc[la grille d'évaluation]).
+
+== Étape 1 — Audit flash de l'existant (20{nbsp}min)
+
+Dans un fichier `docs/audit-initial.md` (ou une section dédiée de votre ADR), dressez un état des lieux factuel de votre application (15 à 20{nbsp}lignes maximum){nbsp}:
+
+* **Stack technique**{nbsp}: langages, frameworks, base de données, services annexes, dépendances système.
+* **Points de friction actuels**{nbsp}: temps nécessaire pour lancer le projet sur un poste neuf, présence ou absence de tests automatisés, manière actuelle de livrer, gestion des secrets/configurations.
+* **Risques principaux**{nbsp}: au moins 3{nbsp}risques concrets (ex. dérive dev/prod, régression non détectée, fuite de secrets, déploiement non reproductible).
+
+== Étape 2 — Rédiger l'ADR d'architecture CI/CD (30{nbsp}min)
+
+Créez le document `docs/adr-001-cicd-architecture.md` (vous pouvez vous inspirer du modèle `corrige/templates-projet/adr-001-cicd-architecture.md` si fourni) pour formaliser et **justifier** vos choix (**AC31.01**){nbsp}:
+
+. **Découpage des conteneurs**{nbsp}: quels services conteneuriser, quelle image de base, stratégie multi-stage, gestion de la persistance et des variables d'environnement.
+. **Architecture du pipeline GitHub Actions**{nbsp}: quels jobs, dans quel ordre (parallèle vs séquentiel), quels outils d'inspection continue adaptés à votre langage (linter, couverture, sécurité).
+. **Stratégie de branches et de release**{nbsp}: *Feature Branch* ou *Trunk-Based*, convention de nommage des branches/commits, politique de tags (`vX.Y.Z`) et déclenchement du déploiement.
+. **Alternatives écartées et compromis**{nbsp}: pour au moins deux décisions clés, expliquez brièvement quelle alternative vous avez écartée et pourquoi.
+
+== Étape 3 — Mettre en place le cadre collaboratif sur GitHub (20{nbsp}min)
+
+Préparez le dépôt pour un travail en binôme réellement collaboratif (**AC36.03**){nbsp}:
+
+. Vérifiez que les deux membres du binôme ont les droits d'écriture sur le dépôt GitHub.
+. Créez un tableau de tâches (ou 4 à 6{nbsp}**GitHub Issues** assignées équitablement entre les deux membres){nbsp}:
+** Exemple de répartition{nbsp}: Membre A = conteneurisation (`Dockerfile` + `compose`) & CD/rollback{nbsp}; Membre B = CI (`lint`, `test`, inspection continue) & kit d'adoption (`CONTRIBUTING.md`, runbook) — avec revue croisée systématique.
+. Configurez la **protection de la branche `main`** (PR obligatoire + au moins 1{nbsp}approbation du binôme).
+. Ajoutez un fichier `.github/pull_request_template.md` adapté à votre projet.
+
+== Étape 4 — Lancer la conteneurisation sur une première branche (20{nbsp}min)
+
+. Créez une première branche (ex. `feat/docker-setup`) et implémentez le `Dockerfile` multi-stage, le `.dockerignore` et le `compose.yaml` (+ `.env.example`) de votre application cible.
+. Ouvrez une Pull Request (même en *Draft* si non terminée) afin que votre binôme puisse déjà la consulter dès le début du TP{nbsp}5.
+
+== Attendus en fin de TP{nbsp}4
+
+* [ ] `docs/audit-initial.md` et `docs/adr-001-cicd-architecture.md` rédigés et poussés.
+* [ ] Issues créées et réparties équitablement entre les deux membres du binôme.
+* [ ] Protection de `main` et `.github/pull_request_template.md` en place.
+* [ ] Première branche technique ouverte pour la conteneurisation.

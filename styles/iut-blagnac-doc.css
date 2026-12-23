@@ -1,0 +1,548 @@
+/* Charte graphique officielle IUT de Blagnac (UT2J) — Supports AsciiDoc HTML */
+/* Palette issue de ../../ppp/styles/pae-theme.css */
+
+:root {
+  --iut-navy: #002E5A;
+  --iut-navy-deep: #001D3A;
+  --iut-navy-mid: #0E477C;
+  --iut-navy-soft: #F2F6FA;
+  --iut-navy-border: #C5D6E8;
+
+  --iut-red: #E3001B;
+  --iut-red-dark: #B30016;
+  --iut-red-soft: #FDF2F3;
+  --iut-red-border: #F5B8C0;
+
+  --iut-taupe: #A29278;
+  --iut-taupe-dark: #7A6B52;
+  --iut-taupe-light: #D6C8B0;
+  --iut-taupe-soft: #F7F5F0;
+  --iut-taupe-border: #DDD5C7;
+
+  --emerald: #0F6B5D;
+  --emerald-soft: #EFF9F6;
+  --emerald-border: #A8DCD1;
+
+  --ink: #191919;
+  --slate-700: #353534;
+  --muted: #646464;
+  --border-light: #DDDDDD;
+  --surface-light: #F7F8FA;
+
+  --font-display: "Plus Jakarta Sans", "Inter", system-ui, -apple-system, sans-serif;
+  --font-body: "Inter", system-ui, -apple-system, sans-serif;
+  --font-mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+html, body {
+  margin: 0;
+  padding: 0;
+  font-family: var(--font-body);
+  font-size: 16px;
+  line-height: 1.6;
+  color: var(--ink);
+  background: #ffffff;
+  -webkit-font-smoothing: antialiased;
+}
+
+/* Mise en page avec sommaire latéral gauche */
+body.toc2.toc-left {
+  padding-left: 17.5rem;
+}
+
+#toc.toc2 {
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 17.5rem;
+  height: 100vh;
+  overflow-y: auto;
+  background: var(--iut-navy-deep);
+  color: #E5ECF3;
+  padding: 1.4rem 1.15rem;
+  border-right: 4px solid var(--iut-red);
+}
+
+#toc.toc2 #toctitle {
+  font-family: var(--font-display);
+  font-size: 0.9rem;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--iut-taupe-light);
+  margin: 0 0 0.9rem 0;
+  padding-bottom: 0.5rem;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.16);
+}
+
+#toc.toc2 ul {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+#toc.toc2 ul ul {
+  padding-left: 0.85rem;
+  margin-top: 0.25rem;
+}
+
+#toc.toc2 li {
+  margin: 0.35rem 0;
+  font-size: 0.88rem;
+  line-height: 1.35;
+}
+
+#toc.toc2 a {
+  color: #E5ECF3;
+  text-decoration: none;
+  display: block;
+  padding: 0.2rem 0.35rem;
+  border-radius: 4px;
+  transition: background 0.15s ease, color 0.15s ease;
+}
+
+#toc.toc2 a:hover {
+  background: rgba(255, 255, 255, 0.1);
+  color: #ffffff;
+}
+
+/* En-tête de document */
+#header, #content, #footer {
+  max-width: 960px;
+  margin: 0 auto;
+  padding: 0 2rem;
+}
+
+#header {
+  background: linear-gradient(135deg, var(--iut-navy-deep) 0%, var(--iut-navy) 100%);
+  color: #ffffff;
+  max-width: 100%;
+  padding: 2rem 2.5rem 1.75rem 2.5rem;
+  border-bottom: 5px solid var(--iut-red);
+  margin-bottom: 2rem;
+}
+
+#header > h1 {
+  max-width: 900px;
+  margin: 0 auto 0.45rem auto;
+  font-family: var(--font-display);
+  font-size: 1.95rem;
+  font-weight: 800;
+  line-height: 1.2;
+  letter-spacing: -0.02em;
+  color: #ffffff;
+}
+
+#header .details {
+  max-width: 900px;
+  margin: 0 auto;
+  font-size: 0.92rem;
+  color: var(--iut-taupe-light);
+}
+
+#header .details br {
+  display: none;
+}
+
+#header .details #author::after {
+  content: "";
+}
+
+/* Bandeau logo IUT de Blagnac */
+.iut-logo-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  background: var(--iut-navy-soft);
+  border: 1px solid var(--iut-navy-border);
+  border-left: 5px solid var(--iut-red);
+  border-radius: 8px;
+  padding: 0.75rem 1.15rem;
+  margin-bottom: 1.5rem;
+}
+
+.iut-logo-bar .content {
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+  width: 100%;
+}
+
+.iut-logo-bar .imageblock {
+  margin: 0;
+}
+
+.iut-logo-bar img {
+  height: 46px;
+  width: auto;
+  display: block;
+}
+
+/* Titres */
+h2, h3, h4 {
+  font-family: var(--font-display);
+  color: var(--iut-navy);
+  font-weight: 700;
+  letter-spacing: -0.015em;
+}
+
+h2 {
+  font-size: 1.45rem;
+  margin-top: 2.2rem;
+  margin-bottom: 0.85rem;
+  padding-bottom: 0.35rem;
+  border-bottom: 2px solid var(--iut-navy-border);
+}
+
+h3 {
+  font-size: 1.15rem;
+  color: var(--iut-navy-mid);
+  margin-top: 1.5rem;
+  margin-bottom: 0.6rem;
+}
+
+/* Liens */
+a {
+  color: var(--iut-navy-mid);
+  text-decoration: underline;
+  text-decoration-color: var(--iut-navy-border);
+  text-underline-offset: 2px;
+}
+
+a:hover {
+  color: var(--iut-red);
+  text-decoration-color: var(--iut-red);
+}
+
+/* Listes & cases à cocher */
+ul, ol {
+  padding-left: 1.45rem;
+}
+
+li {
+  margin: 0.35rem 0;
+}
+
+ul.checklist {
+  list-style: none;
+  padding-left: 0.4rem;
+}
+
+ul.checklist li p {
+  margin: 0.3rem 0;
+}
+
+/* Code inline et blocs de code */
+code {
+  font-family: var(--font-mono);
+  font-size: 0.88em;
+  background: var(--iut-navy-soft);
+  color: var(--iut-navy-deep);
+  padding: 0.12em 0.36em;
+  border-radius: 4px;
+  border: 1px solid var(--iut-navy-border);
+}
+
+.listingblock .content {
+  position: relative;
+}
+
+.listingblock pre {
+  background: #0F172A;
+  color: #E2E8F0;
+  padding: 1rem 3rem 1rem 1.2rem;
+  border-radius: 8px;
+  border-left: 4px solid var(--iut-red);
+  overflow-x: auto;
+  font-size: 0.88rem;
+  line-height: 1.5;
+}
+
+.copy-code-btn {
+  position: absolute;
+  top: 0.55rem;
+  right: 0.55rem;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 2rem;
+  height: 2rem;
+  padding: 0;
+  border: 1px solid rgba(226, 232, 240, 0.2);
+  border-radius: 6px;
+  background: rgba(30, 41, 59, 0.85);
+  color: #CBD5E1;
+  cursor: pointer;
+  transition: background 0.15s ease, color 0.15s ease, border-color 0.15s ease;
+}
+
+.copy-code-btn:hover,
+.copy-code-btn:focus-visible {
+  background: rgba(51, 65, 85, 0.95);
+  color: #FFFFFF;
+  border-color: rgba(226, 232, 240, 0.45);
+  outline: none;
+}
+
+.copy-code-btn.copied {
+  background: rgba(5, 150, 105, 0.9);
+  color: #FFFFFF;
+  border-color: #34D399;
+}
+
+.listingblock pre code {
+  background: transparent;
+  color: inherit;
+  border: none;
+  padding: 0;
+  font-size: inherit;
+}
+
+/* Tableaux */
+table.tableblock {
+  width: 100%;
+  border-collapse: collapse;
+  margin: 1.25rem 0;
+  font-size: 0.93rem;
+}
+
+table.tableblock thead th {
+  background: var(--iut-navy);
+  color: #ffffff;
+  font-family: var(--font-display);
+  font-weight: 600;
+  text-align: left;
+  padding: 0.65rem 0.8rem;
+  border: 1px solid var(--iut-navy);
+}
+
+table.tableblock tbody td {
+  padding: 0.6rem 0.8rem;
+  border: 1px solid var(--iut-navy-border);
+  vertical-align: top;
+}
+
+table.tableblock tbody tr:nth-child(even) {
+  background: var(--iut-navy-soft);
+}
+
+table.tableblock p {
+  margin: 0;
+}
+
+/* Admonitions (NOTE, TIP, IMPORTANT, WARNING, CAUTION) */
+.admonitionblock {
+  margin: 1.25rem 0;
+  border-radius: 8px;
+  overflow: hidden;
+  border: 1px solid var(--iut-navy-border);
+  background: var(--iut-navy-soft);
+}
+
+.admonitionblock.tip {
+  border-color: var(--emerald-border);
+  background: var(--emerald-soft);
+}
+
+.admonitionblock.important {
+  border-color: var(--iut-red-border);
+  background: var(--iut-red-soft);
+}
+
+.admonitionblock.warning {
+  border-color: #FCD34D;
+  background: #FFFBEB;
+}
+
+.admonitionblock.caution {
+  border-color: var(--iut-red-border);
+  background: var(--iut-red-soft);
+}
+
+.admonitionblock > table {
+  width: 100%;
+  border-collapse: collapse;
+}
+
+.admonitionblock td.icon {
+  width: 5.5rem;
+  text-align: center;
+  vertical-align: middle;
+  font-family: var(--font-display);
+  font-weight: 700;
+  font-size: 0.78rem;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  color: #ffffff;
+  background: var(--iut-navy);
+  padding: 0.75rem 0.5rem;
+}
+
+.admonitionblock.tip td.icon {
+  background: var(--emerald);
+}
+
+.admonitionblock.important td.icon {
+  background: var(--iut-red-dark);
+}
+
+.admonitionblock.warning td.icon {
+  background: #B45309;
+}
+
+.admonitionblock.caution td.icon {
+  background: var(--iut-red);
+}
+
+.admonitionblock td.icon .title {
+  color: #ffffff;
+  font-weight: 700;
+}
+
+.admonitionblock td.icon i.fa {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 0.25rem;
+  color: #ffffff;
+  font-style: normal;
+  text-shadow: none;
+}
+
+.admonitionblock td.icon i.fa::before {
+  font-family: FontAwesome, sans-serif;
+  font-size: 1.4rem;
+  line-height: 1;
+  color: #ffffff;
+}
+
+.admonitionblock td.icon i.fa::after {
+  content: attr(title);
+  font-family: var(--font-display);
+  font-size: 0.7rem;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: #ffffff;
+}
+
+.admonitionblock td.icon .icon-note::before {
+  content: "\f05a";
+}
+
+.admonitionblock td.icon .icon-tip::before {
+  content: "\f0eb";
+}
+
+.admonitionblock td.icon .icon-important::before {
+  content: "\f06a";
+}
+
+.admonitionblock td.icon .icon-warning::before {
+  content: "\f071";
+}
+
+.admonitionblock td.icon .icon-caution::before {
+  content: "\f06d";
+}
+
+.admonitionblock td.content {
+  padding: 0.75rem 1rem;
+  color: var(--ink);
+}
+
+/* Pied de page */
+#footer {
+  margin-top: 3rem;
+  padding: 1.25rem 2rem;
+  border-top: 2px solid var(--iut-taupe-border);
+  color: var(--muted);
+  font-size: 0.84rem;
+}
+
+/* Responsive & impression */
+@media screen and (max-width: 960px) {
+  body.toc2.toc-left {
+    padding-left: 0;
+  }
+  #toc.toc2 {
+    position: static;
+    width: 100%;
+    height: auto;
+    border-right: none;
+    border-bottom: 4px solid var(--iut-red);
+  }
+}
+
+/* Barre de navigation inter-séances (site GitHub Pages) */
+.site-nav {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.4rem;
+  align-items: center;
+  padding: 0.65rem 2rem;
+  background: #FFFFFF;
+  border-bottom: 1px solid var(--iut-navy-border);
+  position: sticky;
+  top: 0;
+  z-index: 20;
+}
+
+.site-nav a {
+  display: inline-block;
+  padding: 0.3rem 0.65rem;
+  border-radius: 6px;
+  font-family: var(--font-display);
+  font-size: 0.84rem;
+  font-weight: 600;
+  color: var(--iut-navy);
+  text-decoration: none;
+  border: 1px solid transparent;
+  transition: background 0.15s ease, color 0.15s ease, border-color 0.15s ease;
+}
+
+.site-nav a:hover,
+.site-nav a:focus-visible {
+  background: var(--iut-navy-soft);
+  border-color: var(--iut-navy-border);
+  outline: none;
+}
+
+.site-nav a.active {
+  background: var(--iut-navy);
+  color: #FFFFFF;
+}
+
+.site-nav a.site-nav-ext {
+  margin-left: auto;
+  border-color: var(--iut-red-border);
+  color: var(--iut-red);
+}
+
+.site-nav a.site-nav-ext:hover {
+  background: var(--iut-red-soft);
+}
+
+@media print {
+  body.toc2.toc-left {
+    padding-left: 0;
+  }
+  #toc.toc2,
+  .site-nav {
+    display: none;
+  }
+  .copy-code-btn {
+    display: none;
+  }
+  #header {
+    background: var(--iut-navy) !important;
+    -webkit-print-color-adjust: exact;
+    print-color-adjust: exact;
+  }
+}

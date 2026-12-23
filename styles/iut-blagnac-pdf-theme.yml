@@ -1,0 +1,113 @@
+extends: default
+
+# Charte graphique officielle IUT de Blagnac (UT2J) — Asciidoctor PDF
+# Palette issue de ../../ppp/styles/pae-theme.css
+
+page:
+  layout: portrait
+  margin: [2.2cm, 1.8cm, 2.0cm, 1.8cm]
+  size: A4
+
+base:
+  font-color: #191919
+  font-size: 10
+  line-height-length: 14
+
+link:
+  font-color: #0E477C
+
+heading:
+  font-color: #002E5A
+  font-style: bold
+  h1-font-size: 19
+  h2-font-size: 13.5
+  h2-border-bottom-color: #C5D6E8
+  h2-border-bottom-width: 1
+  h3-font-size: 11
+  h3-font-color: #0E477C
+  margin-top: 14
+  margin-bottom: 6
+
+header:
+  height: 1.7cm
+  border-color: #E3001B
+  border-width: 1.2
+  font-size: 8.5
+  font-color: #002E5A
+  vertical-align: middle
+  recto:
+    left:
+      content: '*R5.Real.07* — BUT 3 Informatique — IUT de Blagnac (UT2J)'
+    right:
+      content: 'image:../assets/logo-iut-blagnac.png[height=28]'
+  verso:
+    left:
+      content: '*R5.Real.07* — BUT 3 Informatique — IUT de Blagnac (UT2J)'
+    right:
+      content: 'image:../assets/logo-iut-blagnac.png[height=28]'
+
+footer:
+  height: 1.3cm
+  border-color: #DDD5C7
+  border-width: 0.75
+  font-size: 8.5
+  font-color: #646464
+  vertical-align: middle
+  recto:
+    left:
+      content: 'Département Informatique — IUT de Blagnac (Université Toulouse Jean Jaurès)'
+    right:
+      content: 'Page {page-number} / {page-count}'
+  verso:
+    left:
+      content: 'Département Informatique — IUT de Blagnac (Université Toulouse Jean Jaurès)'
+    right:
+      content: 'Page {page-number} / {page-count}'
+
+table:
+  border-color: #C5D6E8
+  border-width: 0.5
+  head-background-color: #002E5A
+  head-font-color: #FFFFFF
+  head-font-style: bold
+  body-stripe-background-color: #F2F6FA
+  cell-padding: [5, 6, 5, 6]
+
+codespan:
+  font-color: #001D3A
+  background-color: #F2F6FA
+  border-color: #C5D6E8
+  border-width: 0.5
+  border-radius: 2
+
+code:
+  font-size: 8.5
+  background-color: #F7F8FA
+  border-color: #002E5A
+  border-width: 0.5
+  border-radius: 3
+  padding: [8, 10, 8, 10]
+
+admonition:
+  border-color: #002E5A
+  border-width: 2
+  background-color: #F2F6FA
+  padding: [8, 10, 8, 10]
+  label:
+    font-color: #002E5A
+    font-style: bold
+  icon:
+    note:
+      stroke-color: #002E5A
+    tip:
+      stroke-color: #0F6B5D
+    important:
+      stroke-color: #B30016
+    warning:
+      stroke-color: #B45309
+    caution:
+      stroke-color: #E3001B
+
+thematic-break:
+  border-color: #DDD5C7
+  border-width: 0.75

@@ -1,0 +1,106 @@
+= R5.Real.07 : Automatisation de la chaîne de production
+:author: Département Informatique — IUT de Blagnac (UT2J) — BUT 3 Informatique (Parcours A)
+:lang: fr
+:toc: left
+:toc-title: Sommaire
+:icons: font
+:sectnums:
+
+ifdef::backend-html5[]
+[.iut-logo-bar]
+--
+image::logo-iut-ut2j-2025.png[IUT de Blagnac — Université Toulouse Jean Jaurès]
+--
+endif::[]
+
+== Présentation du module
+
+Ce dépôt rassemble les supports pédagogiques, la grille d'évaluation, le dépôt fil rouge et les corrigés de référence pour la ressource **R5.Real.07 — Automatisation de la chaîne de production** (Semestre 5, 9{nbsp}h réparties en 6{nbsp}séances de 1h30).
+
+=== Compétences et apprentissages critiques ciblés
+
+* **Compétence 1**{nbsp}: Développer — c'est-à-dire concevoir, coder, tester et intégrer — une solution informatique pour un client.
+** **AC31.01**{nbsp}: Choisir et implémenter les architectures adaptées.
+** **AC31.03**{nbsp}: Intégrer des solutions dans un environnement de production.
+* **Compétence 6**{nbsp}: Acquérir, développer et exploiter les aptitudes nécessaires pour travailler efficacement dans une équipe informatique.
+** **AC36.03**{nbsp}: Guider la conduite du changement informatique au sein d'une organisation.
+
+=== Savoirs de référence et prolongements
+
+* Intégration et déploiement continus (**CI/CD** avec GitHub Actions et GitHub Container Registry).
+* Utilisation de **conteneurs** (Docker, `Dockerfile` multi-stage, Docker Compose).
+* **Inspection continue** (prolongement intégré){nbsp}: linting (`ruff`), couverture de tests (`pytest-cov`), audit de `Dockerfile` (`hadolint`) et scan de vulnérabilités (`trivy`).
+
+=== Lien avec la SAÉ
+
+* **SAÉ 5.Real.01 — Développement avancé**{nbsp}: les séances de projet (TP{nbsp}4 à TP{nbsp}6) s'appuient en priorité sur le projet de SAÉ des étudiants. Un dépôt «{nbsp}legacy{nbsp}» de secours peut être utilisé si le projet de SAÉ n'est pas encore suffisamment avancé.
+
+== Organisation des 6{nbsp}séances (6 × 1h30 = 9{nbsp}h)
+
+[cols="1,2,3,2",options="header"]
+|===
+| Séance | Format | Thème principal | AC ciblés
+
+| xref:tp/tp1-conteneurisation.adoc[TP{nbsp}1]
+| Progression guidée
+| Conteneurisation propre (`Dockerfile` multi-stage) et architecture multi-services (`compose.yaml`)
+| AC31.01, AC31.03
+
+| xref:tp/tp2-ci-inspection.adoc[TP{nbsp}2]
+| Progression guidée
+| Intégration continue (GitHub Actions), inspection continue et protection de branche
+| AC31.03, AC36.03
+
+| xref:tp/tp3-cd-rollback.adoc[TP{nbsp}3]
+| Progression guidée
+| Livraison continue (GHCR), déploiement automatisé, smoke test et rollback
+| AC31.03, AC31.01, AC36.03
+
+| xref:tp/tp4-projet-audit-adr.adoc[TP{nbsp}4]
+| Projet en binôme
+| Audit de l'existant, choix d'architecture (ADR) et mise en place du workflow GitHub
+| AC31.01, AC36.03
+
+| xref:tp/tp5-projet-pipeline.adoc[TP{nbsp}5]
+| Projet en binôme
+| Implémentation de la chaîne CI/CD complète et revues de code croisées (PR)
+| AC31.03, AC31.01
+
+| xref:tp/tp6-projet-changement-demo.adoc[TP{nbsp}6]
+| Projet en binôme
+| Kit de conduite du changement (`CONTRIBUTING.md`, runbook) et soutenance / démo live
+| AC36.03, AC31.03, AC31.01
+|===
+
+== Arborescence du dépôt
+
+[source,text]
+----
+R5.Real.07/
+├── README.adoc                          # Ce document
+├── tp/                                  # Les 6 sujets de TP en AsciiDoc
+│   ├── tp1-conteneurisation.adoc
+│   ├── tp2-ci-inspection.adoc
+│   ├── tp3-cd-rollback.adoc
+│   ├── tp4-projet-audit-adr.adoc
+│   ├── tp5-projet-pipeline.adoc
+│   └── tp6-projet-changement-demo.adoc
+├── evaluation/
+│   └── grille-evaluation.adoc           # Barème détaillé par AC et fiche de soutenance
+├── depot-fil-rouge/                     # Dépôt starter (Python / FastAPI + PostgreSQL) pour TP 1 à 3
+└── corrige/                             # Corrigé de référence (Docker, GitHub Actions, gabarits projet)
+----
+
+== Prérequis techniques (poste étudiant)
+
+* Un compte **GitHub** (avec authentification SSH ou HTTPS configurée).
+* **Docker Engine** et **Docker Compose v2** (`docker compose version`).
+* **Python 3.11+** (pour tester localement avant conteneurisation si besoin).
+* **Git** (`>= 2.30`) et un éditeur de code (VS Code ou équivalent).
+* *(Optionnel pour le déploiement réel au TP{nbsp}3 et TP{nbsp}5)*{nbsp}: accès SSH à une VM de TP (ou utilisation du mode de déploiement local/simulé documenté dans les sujets).
+
+== Notes pour l'enseignant
+
+* **Rythme des 1h30**{nbsp}: chaque sujet est calibré pour une séance dense de 90{nbsp}minutes avec une section «{nbsp}Pour aller plus loin{nbsp}» pour les étudiants les plus rapides.
+* **Distribution du dépôt fil rouge**{nbsp}: le dépôt de référence est hébergé sur https://github.com/jmbruel/r5.real.07-fil-rouge (synchronisé avec `depot-fil-rouge/`). Activez l'option *Template repository* dans ses paramètres GitHub afin que chaque étudiant puisse générer son propre dépôt en un clic (*Use this template*).
+* **Évaluation**{nbsp}: voir xref:evaluation/grille-evaluation.adoc[la grille d'évaluation détaillée par AC].

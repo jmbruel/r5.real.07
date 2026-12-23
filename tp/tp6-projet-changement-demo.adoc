@@ -1,0 +1,72 @@
+= TP 6 (Projet — 3/3) : Kit de conduite du changement et soutenance / démo live
+:author: Département Informatique — IUT de Blagnac (UT2J) — R5.Real.07 (BUT 3)
+:lang: fr
+:toc: left
+:toc-title: Plan de la séance
+:icons: font
+:sectnums:
+
+ifdef::backend-html5[]
+[.iut-logo-bar]
+--
+image::logo-iut-ut2j-2025.png[IUT de Blagnac — Université Toulouse Jean Jaurès]
+--
+endif::[]
+
+* **Durée**{nbsp}: 1h30 (45{nbsp}min de finalisation + 45{nbsp}min de démonstrations).
+* **Modalité**{nbsp}: Projet en binôme (dernière séance évaluée).
+* **Apprentissages critiques visés**{nbsp}:
+** **AC36.03**{nbsp}: Guider la conduite du changement informatique au sein d'une organisation.
+** **AC31.03**{nbsp}: Intégrer des solutions dans un environnement de production.
+** **AC31.01**{nbsp}: Choisir et implémenter les architectures adaptées.
+
+== Objectifs de la séance
+
+Une chaîne CI/CD techniquement parfaite échoue si l'équipe la contourne ou ne sait pas l'utiliser. Cette dernière séance est consacrée à la **conduite du changement** puis à la **démonstration en direct** de votre solution.
+
+== Partie 1 — Finaliser le « Kit d'adoption équipe » (45{nbsp}min)
+
+Rédigez (via PR avec revue croisée) trois documents courts, concrets et directement exploitables par un nouveau développeur ou un exploitant{nbsp}:
+
+=== 1. `CONTRIBUTING.md` (guide développeur — 1{nbsp}page max)
+
+* **Démarrer en 5{nbsp}minutes**{nbsp}: commandes exactes pour cloner, configurer `.env` et lancer la stack avec Docker Compose.
+* **Cycle de contribution**{nbsp}: comment créer une branche, lancer les vérifications locales (`lint`, `test`) avant de pousser, ouvrir une PR et faire relire son code.
+* **Règles d'équipe**{nbsp}: critères pour qu'une PR soit fusionnable (*Definition of Done*), gestion des échecs CI.
+
+=== 2. `docs/runbook-exploitation.md` (exploitation & incidents — ½ page)
+
+* Comment publier une nouvelle version (`git tag -a vX.Y.Z ...`).
+* Comment vérifier la bonne santé du service en production (logs, `/health`, métriques minimales).
+* **Procédure pas-à-pas de rollback** vers une version `N-1` en cas d'incident (via GitHub Actions `workflow_dispatch` et en ligne de commande).
+
+=== 3. `docs/conduite-du-changement.md` (plan d'accompagnement — ½ page)
+
+En vous plaçant dans la peau de référents techniques présentant la migration à une équipe de 6{nbsp}développeurs (**AC36.03**){nbsp}:
+
+* **3{nbsp}freins humains ou organisationnels probables** (ex. «{nbsp}la CI ralentit mes livraisons{nbsp}», «{nbsp}Docker est trop complexe{nbsp}», «{nbsp}les revues de PR prennent du temps{nbsp}») et votre **réponse concrète** à chacun.
+* **Plan de déploiement progressif** en 3{nbsp}paliers (ex. semaine 1{nbsp}: conteneurisation locale + CI non bloquante{nbsp}; semaine 2{nbsp}: *quality gate* bloquante + revues{nbsp}; semaine 3{nbsp}: CD + rollback).
+* **Indicateurs de succès** mesurables (ex. temps d'installation d'un nouveau poste, fréquence des régressions en prod, délai moyen de déploiement/rollback).
+
+=== Préparation de la démo (5 dernières minutes)
+
+* Préparez une petite modification propre prête à être poussée ou déjà ouverte en PR pour votre démonstration live.
+* Répartissez clairement la prise de parole entre les deux membres du binôme.
+
+== Partie 2 — Soutenance et démonstration live (45{nbsp}min)
+
+Passage de chaque binôme devant l'enseignant (et/ou en revue croisée entre binômes) — **7{nbsp}minutes par binôme**{nbsp}:
+
+. **Contexte & choix d'architecture (1{nbsp}min)**{nbsp}: problème initial et décisions clés de l'ADR (**AC31.01**).
+. **Démo live de la chaîne (2{nbsp}min{nbsp}30)**{nbsp}:
+** Présentation d'une PR, des contrôles d'inspection continue (y compris preuve d'un blocage passé), de l'image GHCR et d'un déploiement ou rollback réussi (**AC31.03**).
+. **Conduite du changement (1{nbsp}min{nbsp}30)**{nbsp}: présentation du `CONTRIBUTING.md`, du runbook et de votre stratégie pour faire adhérer l'équipe (**AC36.03**).
+. **Questions (2{nbsp}min)**{nbsp}: une question technique par étudiant + une question sur l'adoption en équipe.
+
+== Récapitulatif des livrables attendus sur le dépôt GitHub
+
+* [ ] `Dockerfile`, `.dockerignore`, `compose.yaml`, `compose.prod.yaml`, `.env.example`
+* [ ] `.github/workflows/ci.yml`, `.github/workflows/cd.yml`, `.github/pull_request_template.md`
+* [ ] `docs/audit-initial.md`, `docs/adr-001-cicd-architecture.md`
+* [ ] `CONTRIBUTING.md`, `docs/runbook-exploitation.md`, `docs/conduite-du-changement.md`
+* [ ] Historique Git propre (PR, revues croisées, tags `v1.x.y`, runs GitHub Actions verts, package GHCR).

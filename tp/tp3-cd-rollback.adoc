@@ -1,0 +1,108 @@
+= TP 3 : Livraison et déploiement continus (CD), registre et rollback
+:author: Département Informatique — IUT de Blagnac (UT2J) — R5.Real.07 (BUT 3)
+:lang: fr
+:toc: left
+:toc-title: Plan du TP
+:icons: font
+:sectnums:
+
+ifdef::backend-html5[]
+[.iut-logo-bar]
+--
+image::logo-iut-ut2j-2025.png[IUT de Blagnac — Université Toulouse Jean Jaurès]
+--
+endif::[]
+
+* **Durée**{nbsp}: 1h30
+* **Modalité**{nbsp}: Individuel sur le dépôt issu des TP{nbsp}1 et TP{nbsp}2.
+* **Apprentissages critiques visés**{nbsp}:
+** **AC31.03**{nbsp}: Intégrer des solutions dans un environnement de production.
+** **AC31.01**{nbsp}: Choisir et implémenter les architectures adaptées.
+** **AC36.03**{nbsp}: Guider la conduite du changement informatique au sein d'une organisation.
+
+== Objectifs de la séance
+
+À la fin de ce TP, vous serez capable de{nbsp}:
+
+. Automatiser la construction et la publication d'images Docker versionnées sur **GitHub Container Registry (GHCR)**.
+. Déployer automatiquement une version validée avec un **smoke test** post-déploiement.
+. Mettre en œuvre et tester une **procédure de rollback** vers la version `N-1` en cas d'incident.
+
+== Étape 1 — Publication automatisée dans GHCR (30{nbsp}min)
+
+Plutôt que de reconstruire l'image sur le serveur de production, la chaîne CD construit une image immuable **une seule fois** et la publie dans un registre.
+
+. Créez le workflow `.github/workflows/cd.yml` déclenché{nbsp}:
+** lors d'un `push` d'un tag Git de version (`v*`, ex. `v1.0.0`),
+** lors d'un `push` sur `main` (pour alimenter un environnement de *staging*),
+** manuellement via `workflow_dispatch` (utile pour le rollback à l'étape 3).
+. Donnez les permissions minimales au job (`contents: read`, `packages: write`).
+. Utilisez les actions officielles{nbsp}:
+** `docker/login-action@v3` pour s'authentifier sur `ghcr.io` avec `${{ github.actor }}` et `${{ secrets.GITHUB_TOKEN }}`.
+** `docker/metadata-action@v5` pour générer automatiquement des tags propres{nbsp}:
+*** le SHA court du commit (`sha-...`),
+*** le tag sémantique (`1.0.0`, `1.0`) lorsqu'un tag Git `v1.0.0` est poussé,
+*** `latest` uniquement sur la branche par défaut.
+** `docker/build-push-action@v6` pour construire et pousser l'image (en profitant du cache GHA `cache-from: type=gha` / `cache-to: type=gha,mode=max`).
+. Créez un premier tag `v1.0.0` et poussez-le{nbsp}:
++
+[source,bash]
+----
+git tag -a v1.0.0 -m "Release initiale v1.0.0"
+git push origin v1.0.0
+----
+. Vérifiez dans l'onglet **Packages** de votre dépôt GitHub que l'image `ghcr.io/<votre-user>/<votre-repo>:1.0.0` est bien publiée.
+
+== Étape 2 — Déploiement automatisé et *smoke test* (30{nbsp}min)
+
+Selon l'infrastructure mise à disposition par votre enseignant, choisissez le **mode A** (serveur/VM SSH) ou le **mode B** (environnement de déploiement simulé dans le runner GitHub Actions).
+
+=== Mode A — Déploiement sur une VM / serveur distant via SSH
+
+. Enregistrez les secrets dans **Settings → Secrets and variables → Actions**{nbsp}: `DEPLOY_HOST`, `DEPLOY_USER`, `DEPLOY_SSH_KEY`.
+. Ajoutez un job `deploy` (dépendant du job `build-and-push`) qui se connecte en SSH, exporte `IMAGE_NAME=ghcr.io/<user>/<repo>:<tag>`, puis exécute{nbsp}:
++
+[source,bash]
+----
+docker compose -f compose.yaml -f compose.prod.yaml pull api
+docker compose -f compose.yaml -f compose.prod.yaml up -d
+----
+. Ajoutez une étape de **smoke test** vérifiant `curl -sf http://${DEPLOY_HOST}:8000/health` et `GET /version`.
+
+=== Mode B — Environnement de production simulé dans le runner (autonome)
+
+Si aucune VM distante n'est disponible, le job `deploy` déploie la stack complète (`compose.yaml` + `compose.prod.yaml`) directement dans le runner `ubuntu-latest` à partir de l'image fraîchement publiée sur GHCR{nbsp}:
+
+. Connexion à GHCR, puis `IMAGE_NAME=... docker compose -f compose.yaml -f compose.prod.yaml up -d`.
+. Boucle d'attente sur `http://localhost:8000/health` (timeout 30{nbsp}s).
+. Vérification fonctionnelle (*smoke test*){nbsp}: appel `GET /version`, création d'une tâche (`POST /tasks`) et relecture (`GET /tasks`).
+. Extinction propre (`docker compose down -v`) en fin de job (`if: always()`).
+
+== Étape 3 — Incident simulé et rollback vers `N-1` (20{nbsp}min)
+
+Un déploiement continu n'est fiable que si l'on sait **revenir en arrière rapidement**.
+
+. Ajoutez une entrée `rollback_tag` au déclencheur `workflow_dispatch` de `cd.yml`{nbsp}: lorsque `rollback_tag` est renseigné (ex. `1.0.0`), le workflow saute l'étape de build et redéploie directement l'image `ghcr.io/<user>/<repo>:${{ inputs.rollback_tag }}` suivie du *smoke test*.
+. Simulez une version `v1.1.0` défectueuse (par exemple en changeant `APP_VERSION` ou en ajoutant un bug métier sur un endpoint non couvert ou une variable mal configurée), publiez le tag `v1.1.0` et observez le comportement du pipeline.
+. Déclenchez manuellement le workflow `cd.yml` depuis l'interface GitHub (**Actions → CD → Run workflow**) avec `rollback_tag = 1.0.0`.
+. Vérifiez dans les logs que la version `1.0.0` est redéployée et que le *smoke test* repasse au vert.
+
+== Étape 4 — Recul critique sur la stratégie de mise en production (10{nbsp}min)
+
+Ajoutez une section `## Stratégie de release et rollback (TP 3)` dans votre `README.md` répondant brièvement à ces trois questions (**AC31.01** & **AC36.03**){nbsp}:
+
+. Quelle différence faites-vous entre **livraison continue** (*Continuous Delivery*) et **déploiement continu** (*Continuous Deployment*), et laquelle recommanderiez-vous à une équipe qui découvre la CI/CD{nbsp}?
+. Pourquoi ne jamais déployer le tag flottant `:latest` en production{nbsp}?
+. Quels risques persistent lors d'un rollback applicatif si la version `v1.1.0` a modifié le **schéma de base de données**{nbsp}?
+
+== Liste de vérification (fin de séance)
+
+* [ ] L'image est publiée automatiquement dans GHCR avec un tag versionné (`1.0.0` et `sha-...`).
+* [ ] Le job `deploy` déploie l'image issue de GHCR et exécute un *smoke test* sur `/health` et `/version`.
+* [ ] Le rollback vers `1.0.0` via `workflow_dispatch` a été exécuté et validé.
+* [ ] Les secrets ne sont jamais affichés en clair ni versionnés dans le dépôt.
+
+== Pour aller plus loin (si vous avez de l'avance)
+
+* Configurez un **GitHub Environment** nommé `production` avec une règle d'approbation manuelle (*Required reviewers*) avant le job `deploy`.
+* Générez automatiquement les notes de version (*GitHub Release*) lors du push d'un tag `v*`.
