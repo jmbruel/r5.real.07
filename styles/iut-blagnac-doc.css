@@ -480,6 +480,20 @@ table.tableblock p {
   }
 }
 
+/* Barre de badges */
+.badges-row p {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.4rem;
+  align-items: center;
+  margin: 0.75rem 0 1.25rem;
+}
+
+.badges-row img {
+  height: 20px;
+  vertical-align: middle;
+}
+
 /* Barre de navigation inter-séances (site GitHub Pages) */
 .site-nav {
   display: flex;

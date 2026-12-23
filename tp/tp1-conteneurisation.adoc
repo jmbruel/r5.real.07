@@ -29,6 +29,11 @@ endif::[]
 
 == Étape 1 — Prise en main du dépôt fil rouge (15{nbsp}min)
 
+[WARNING]
+====
+**Postes de l'IUT — Comptes nominatifs obligatoires**{nbsp}: **Docker** et **`docker compose`** (sans tiret) sont déjà installés sur Windows et Linux. Connectez-vous impérativement avec votre **compte nominatif** sous Windows (n'utilisez **jamais** un compte générique «{nbsp}étudiant{nbsp}» et évitez Linux sur les postes partagés), sinon vos identifiants GitHub resteront enregistrés et bloqueront les utilisateurs suivants.
+====
+
 . Créez votre dépôt GitHub à partir du dépôt modèle https://github.com/jmbruel/r5.real.07-fil-rouge (*Use this template*, ou en clonant `https://github.com/jmbruel/r5.real.07-fil-rouge.git`) et clonez-le localement.
 . Explorez rapidement l'arborescence{nbsp}:
 ** `app/main.py`{nbsp}: API FastAPI de gestion de tâches (`/health`, `/version`, `/tasks`).

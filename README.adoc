@@ -6,12 +6,26 @@
 :icons: font
 :sectnums:
 
-ifdef::backend-html5[]
+ifdef::imagesdir[]
 [.iut-logo-bar]
 --
 image::logo-iut-ut2j-2025.png[IUT de Blagnac — Université Toulouse Jean Jaurès]
 --
 endif::[]
+ifndef::imagesdir[]
+image::assets/logo-iut-ut2j-2025.png[IUT de Blagnac — Université Toulouse Jean Jaurès,width=260]
+endif::[]
+
+[.badges-row]
+--
+https://github.com/jmbruel/r5.real.07/actions/workflows/pages.yml[image:https://github.com/jmbruel/r5.real.07/actions/workflows/pages.yml/badge.svg[GitHub Pages]]
+https://jmbruel.github.io/r5.real.07/[image:https://img.shields.io/badge/Site-R5.Real.07-0B3C6D?logo=githubpages&logoColor=white[Site étudiant]]
+https://github.com/jmbruel/r5.real.07-fil-rouge[image:https://img.shields.io/badge/D%C3%A9p%C3%B4t-Fil%20rouge-B42318?logo=github&logoColor=white[Dépôt fil rouge]]
+image:https://img.shields.io/badge/BUT%203-Informatique-0B3C6D[BUT 3 Informatique]
+image:https://img.shields.io/badge/Docker-Compose-2496ED?logo=docker&logoColor=white[Docker]
+image:https://img.shields.io/badge/CI%2FCD-GitHub%20Actions-2088FF?logo=githubactions&logoColor=white[GitHub Actions]
+https://creativecommons.org/licenses/by/4.0/[image:https://img.shields.io/badge/Licence-CC%20BY%204.0-lightgrey[CC BY 4.0]]
+--
 
 == Présentation du module
 
@@ -34,6 +48,17 @@ Ce dépôt rassemble les supports pédagogiques, la grille d'évaluation, le dé
 === Lien avec la SAÉ
 
 * **SAÉ 5.Real.01 — Développement avancé**{nbsp}: les séances de projet (TP{nbsp}4 à TP{nbsp}6) s'appuient en priorité sur le projet de SAÉ des étudiants. Un dépôt «{nbsp}legacy{nbsp}» de secours peut être utilisé si le projet de SAÉ n'est pas encore suffisamment avancé.
+
+=== Poids de la ressource au S5
+
+ifdef::imagesdir[]
+.Poids de R5.Real.07 dans les coefficients du S5 (BUT 3 Informatique, parcours A)
+image::poids-r5-real-07.png[Poids de R5.Real.07 au S5 (BUT 3 Informatique, parcours A),width=720,align=center]
+endif::[]
+ifndef::imagesdir[]
+.Poids de R5.Real.07 dans les coefficients du S5 (BUT 3 Informatique, parcours A)
+image::assets/poids-r5-real-07.png[Poids de R5.Real.07 au S5 (BUT 3 Informatique, parcours A),width=720,align=center]
+endif::[]
 
 == Organisation des 6{nbsp}séances (6 × 1h30 = 9{nbsp}h)
 
@@ -93,6 +118,15 @@ R5.Real.07/
 
 == Prérequis techniques (poste étudiant)
 
+[WARNING]
+====
+**Postes de l'IUT — Comptes nominatifs obligatoires (GitHub & credentials)**{nbsp}:
+
+* **Docker** et **`docker compose`** (sans tiret) sont déjà installés sur les postes (Windows et Linux).
+* **Connectez-vous impérativement avec votre compte nominatif** sous Windows — **n'utilisez jamais un compte générique «{nbsp}étudiant{nbsp}»**. Vos identifiants GitHub (tokens, clés SSH, cache de credentials) resteraient enregistrés dans la session partagée.
+* **Privilégiez Windows plutôt que Linux** sur les postes partagés de l'IUT{nbsp}: en l'absence de réinitialisation automatique, le premier compte GitHub enregistré peut bloquer l'accès pour les étudiants suivants jusqu'à la fin de l'année.
+====
+
 * Un compte **GitHub** (avec authentification SSH ou HTTPS configurée).
 * **Docker Engine** et **Docker Compose v2** (`docker compose version`).
 * **Python 3.11+** (pour tester localement avant conteneurisation si besoin).
@@ -104,3 +138,17 @@ R5.Real.07/
 * **Rythme des 1h30**{nbsp}: chaque sujet est calibré pour une séance dense de 90{nbsp}minutes avec une section «{nbsp}Pour aller plus loin{nbsp}» pour les étudiants les plus rapides.
 * **Distribution du dépôt fil rouge**{nbsp}: le dépôt de référence est hébergé sur https://github.com/jmbruel/r5.real.07-fil-rouge (synchronisé avec `depot-fil-rouge/`). Activez l'option *Template repository* dans ses paramètres GitHub afin que chaque étudiant puisse générer son propre dépôt en un clic (*Use this template*).
 * **Évaluation**{nbsp}: voir xref:evaluation/grille-evaluation.adoc[la grille d'évaluation détaillée par AC].
+
+== Transparence et usage de l'IA (EU AI Act)
+
+[NOTE]
+====
+Conformément à l'**article{nbsp}50 du règlement européen sur l'intelligence artificielle** (*EU AI Act*, règlement (UE) 2024/1689), certains contenus de ce dépôt (supports rédactionnels, mise en forme HTML/CSS, scripts de génération et illustrations telles que `poids-r5-real-07.png`) ont été créés ou modifiés avec l'assistance d'outils d'intelligence artificielle générative, puis relus, vérifiés et validés par l'équipe pédagogique.
+
+ifdef::imagesdir[]
+Les visuels générés par IA portent le pictogramme officiel de la Commission européenne image:eu-ai-generated-black-50.svg[AI GENERATED,width=82].
+endif::[]
+ifndef::imagesdir[]
+Les visuels générés par IA portent le pictogramme officiel de la Commission européenne image:assets/eu-ai-generated-black-50.svg[AI GENERATED,width=82].
+endif::[]
+====
